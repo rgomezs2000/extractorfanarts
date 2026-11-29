@@ -76,6 +76,8 @@ Ejemplos:
     INKBUNNY_USERNAME = "..."
     INKBUNNY_PASSWORD = "..."
     FEDIVERSE_INSTANCIAS = ["pain.moe", "misskey.io"]
+    # Proxy local de tu VPN, si tu red bloquea CDNs por IP/país:
+    # PROXY_URL = "socks5://127.0.0.1:1080"
     # Token opcional por instancia (para las que exigen sesión, como pain.moe):
     # FEDIVERSE_TOKENS = {"pain.moe": "TU_TOKEN"}
     CF_CLEARANCE = "..."

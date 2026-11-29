@@ -1,5 +1,30 @@
 # Historial de versiones
 
+## v0.1.5-beta.93 — 29 de noviembre de 2026 · la beta definitiva (93.ª entrega)
+
+**Proxy/VPN propio para redes con bloqueos por IP o país**
+- Nuevo ajuste `PROXY_URL` en `config_local.py`. Con él, **todas** las conexiones del
+  programa salen por tu proxy/VPN:
+
+```python
+PROXY_URL = "socks5://127.0.0.1:1080"   # SOCKS5 · o "http://127.0.0.1:8080"
+```
+
+  Se aplica a las descargas y búsquedas (httpx y curl_cffi), al **autocompletado de tags**
+  (red de Qt) y a la **ventana de verificación** (QtWebEngine, vía
+  `--proxy-server`). Vacío = conexión directa, como hasta ahora.
+- Se añadió **`socksio`** a `vendor/` para que SOCKS5 funcione sin instalar nada más.
+- **Qué arregla y qué no**: sirve para los `403` de CDN por IP/país (el caso real:
+  `static.wikia.nocookie.net` responde 403 de Varnish desde algunas redes, mientras la API
+  de la wiki responde 200). **No** resuelve los CAPTCHA de Cloudflare: esos siguen
+  pidiendo que los resuelva la persona en la ventana, con la sesión guardada después.
+- Además, para el CDN de Fandom se calcula el **Referer correcto** de la wiki concreta
+  (`/hellokitty/images/…` → `https://hellokitty.fandom.com/`), que algunos nodos exigen
+  aunque no haya bloqueo regional.
+- Documentado en `Guia-rapida.md` con una tabla de qué resuelve un proxy y qué no.
+
+---
+
 ## v0.1.5-beta.92 — 29 de noviembre de 2026 · la beta definitiva (92.ª entrega)
 
 **Fediverso: si una instancia exige sesión, el aviso dice exactamente qué hacer**

@@ -320,10 +320,25 @@ def main() -> int:
         # tareas muestre NUESTRO icono (si no, muestra el de python.exe).
         configurar_app_user_model_id()
 
+        # Proxy/VPN del usuario (PROXY_URL): el visor de verificación de QtWebEngine solo
+        # lee la variable de entorno y hay que fijarla ANTES de crear la aplicación.
+        try:
+            from app import proxy as _proxy
+
+            _proxy.preparar_entorno()
+        except Exception:  # noqa: BLE001
+            pass
+
         app = QApplication(sys.argv)
         app.setApplicationName(config.APP_NAME)
         app.setStyle("Fusion")
         aplicar_icono(app)  # 🎨 icono de la app (ventana, barra de tareas y .exe)
+        try:
+            from app import proxy as _proxy
+
+            _proxy.aplicar_en_qt()
+        except Exception:  # noqa: BLE001
+            pass
 
         controller = MainController()
         window = MainWindow(controller)

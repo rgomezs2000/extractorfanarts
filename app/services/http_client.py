@@ -189,14 +189,28 @@ class PoliteClient:
         self._lock = threading.Lock()
         # Referer por dominio (p. ej. el CDN de Pixiv exige Referer)
         self._referers: dict[str, str] = dict(getattr(config, "REFERER_DOMAINS", {}) or {})
-        self._httpx = httpx.Client(
-            follow_redirects=True,
-            timeout=30.0,
-            headers={
+        # Proxy opcional del usuario (VPN local / SOCKS5). Vacío = directo.
+        self._proxy = str(getattr(config, "PROXY_URL", "") or "").strip()
+        opciones = {
+            "follow_redirects": True,
+            "timeout": 30.0,
+            "headers": {
                 "User-Agent": config.USER_AGENT,
                 "Accept": "application/json, text/plain, */*",
             },
-        )
+        }
+        if self._proxy:
+            opciones["proxy"] = self._proxy
+        try:
+            self._httpx = httpx.Client(**opciones)
+        except TypeError:
+            # httpx antiguo: usa `proxies={...}`
+            if self._proxy:
+                opciones.pop("proxy", None)
+                opciones["proxies"] = self._proxy
+            self._httpx = httpx.Client(**opciones)
+        if self._proxy:
+            logger.info("proxy configurado para las peticiones: %s", self._proxy)
 
         # Cloudflare: cookie cf_clearance + User-Agent del navegador que resolvió
         # el CAPTCHA (aportados por el usuario). Solo para CF_DOMAINS.
@@ -225,7 +239,14 @@ class PoliteClient:
         impersonar = getattr(config, "BROWSER_IMPERSONATE", "") or "chrome"
         if self._browser_domains:
             if _CURL_OK:
-                self._curl = _curl_requests.Session(impersonate=impersonar, timeout=30)
+                # El mismo proxy del usuario, si lo hay (VPN local / SOCKS5).
+                opciones_curl = {"impersonate": impersonar, "timeout": 30}
+                if self._proxy:
+                    opciones_curl["proxies"] = {"http": self._proxy, "https": self._proxy}
+                try:
+                    self._curl = _curl_requests.Session(**opciones_curl)
+                except TypeError:
+                    self._curl = _curl_requests.Session(impersonate=impersonar, timeout=30)
                 logger.info(
                     "transporte con huella de navegador activo (impersonate=%s, UA=%s…) para %s",
                     impersonar, (self._browser_ua or "?")[:32], ", ".join(self._browser_domains),
@@ -259,6 +280,14 @@ class PoliteClient:
             if dominio.endswith(sufijo):
                 headers.setdefault("Referer", referer)
                 break
+        # CDN de Fandom/Wikia: el Referer correcto es la wiki concreta, que va en la ruta
+        # (`/hellokitty/images/...` → https://hellokitty.fandom.com/). Sin él algunos nodos
+        # responden 403 de Varnish.
+        if dominio.lower().endswith(("static.wikia.nocookie.net", "static.wikia.net")):
+            partes = [p for p in urlparse(url).path.split("/") if p]
+            if partes:
+                wiki = partes[0]
+                headers.setdefault("Referer", f"https://{wiki}.fandom.com/")
         # Cookies ganadas al resolver la comprobación del sitio (si las hay), con el
         # MISMO User-Agent del navegador que las consiguió: el sitio firma la cookie junto
         # con el agente, así que se **impone** (con «setdefault» el transporte con huella

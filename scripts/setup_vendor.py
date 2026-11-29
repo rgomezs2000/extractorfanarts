@@ -51,6 +51,7 @@ PACKAGES: dict[str, str | None] = {
     "curl_cffi": None,     # transporte con huella de navegador (Cloudflare)
     "cffi": None,          # dependencia de curl_cffi (extensión _cffi_backend)
     "pycparser": None,     # dependencia de cffi
+    "socksio": None,       # proxies SOCKS5 con httpx (PROXY_URL = "socks5://…")
     # Solo para empaquetar (scripts/build_exe.py)
     "pyinstaller": None,
     "pyinstaller-hooks-contrib": None,

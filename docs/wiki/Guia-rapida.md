@@ -93,3 +93,29 @@ no se puede pulsar, en la barra tampoco.
 ---
 
 **Siguiente:** [Plataformas](Plataformas) · [Calidad y mejora](Calidad-y-mejora)
+
+## Proxy o VPN (redes con bloqueos por país)
+
+Algunos CDN rechazan las peticiones según la **IP o el país** (por ejemplo
+`static.wikia.nocookie.net` responde `403 Forbidden` desde ciertas redes, aunque la API
+de la wiki sí funcione). Si usas VPN, apunta aquí el **proxy local** que ofrece tu VPN:
+
+```python
+# config_local.py
+PROXY_URL = "socks5://127.0.0.1:1080"   # SOCKS5 (lo más habitual)
+# PROXY_URL = "http://127.0.0.1:8080"  # o un proxy HTTP
+```
+
+Se aplica a **todo**: descargas, búsquedas, el autocompletado de tags y la ventana de
+verificación manual (QtWebEngine). Vacío = conexión directa.
+
+**Qué arregla y qué no**
+
+| Situación | ¿Sirve el proxy/VPN? |
+|---|---|
+| `403 Forbidden` de un CDN por IP o país (Varnish, wikia) | **Sí** |
+| CAPTCHA de Cloudflare («Just a moment…») | **No**: lo resuelve la persona en la ventana, y la sesión queda guardada |
+| Sitio que exige cuenta (API privada) | **No**: hace falta token o cuenta |
+
+El programa **no intenta resolver comprobaciones anti-bot**: solo cambia por dónde sale la
+conexión, con el mismo User-Agent de navegador y las mismas pausas de cortesía de siempre.

@@ -15,7 +15,7 @@ APP_NAME = "Imaginteca"
 # nuevas y estado de las plataformas. Minimizada la ventana, se muestran como
 # notificación del sistema y con el número en la insignia del icono.
 NOTIFICACIONES = True
-APP_VERSION = "0.1.5-beta.92"
+APP_VERSION = "0.1.5-beta.93"
 
 # ------------------------------------------------------------------ autoría
 # Lo que se muestra al usuario como autor. NO se publica ningún dato personal:
@@ -273,6 +273,14 @@ CF_DOMAINS = ["rule34.xxx"]   # dominios (y subdominios) donde se usarán
 # (python scripts\setup_vendor.py --ai). Valores válidos de curl_cffi:
 # "chrome", "chrome124", "edge101", "firefox133", "safari18_0", etc.
 BROWSER_IMPERSONATE = ""
+
+# Proxy del usuario (VPN local o SOCKS5/HTTP propio). Vacío = conexión directa.
+# Sirve para redes donde un CDN bloquea por IP o país (p. ej. static.wikia.nocookie.net
+# responde 403 desde algunas redes). NO resuelve los CAPTCHA de Cloudflare: esos siguen
+# pidiendo que los resuelva la persona en la ventana. Formato:
+#     PROXY_URL = "socks5://127.0.0.1:1080"      (VPN con proxy SOCKS5 local)
+#     PROXY_URL = "http://127.0.0.1:8080"        (proxy HTTP)
+PROXY_URL = ""
 
 # Dominios que exigen "aspecto de navegador" (bot-check de Cloudflare):
 # se les aplica el transporte con huella de Chrome + un User-Agent de navegador.
