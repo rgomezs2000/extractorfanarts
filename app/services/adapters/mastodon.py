@@ -169,6 +169,7 @@ class MastodonAdapter(SearchAdapter):
             publica = client.get_json(
                 f"{base}/api/v1/timelines/public",
                 params={"limit": str(config.SOCIAL_PAGINA), "only_media": "true"},
+                headers=self._cabeceras(base),
             )
             if publica:
                 return publica, criterios
@@ -247,7 +248,8 @@ class MastodonAdapter(SearchAdapter):
             if max_id:
                 params["max_id"] = max_id
             pagina = client.get_json(
-                f"{base}/api/v1/accounts/{cuenta['id']}/statuses", params=params
+                f"{base}/api/v1/accounts/{cuenta['id']}/statuses", params=params,
+                headers=self._cabeceras(base),
             )
             if not pagina:
                 break
@@ -376,7 +378,8 @@ class MastodonAdapter(SearchAdapter):
         try:
             # Endpoint público de Mastodon 3.4+ (no requiere autenticación)
             cuenta = client.get_json(
-                f"{base}/api/v1/accounts/lookup", params={"acct": nombre}
+                f"{base}/api/v1/accounts/lookup", params={"acct": nombre},
+                headers=self._cabeceras(base),
             )
         except Exception:  # noqa: BLE001
             cuenta = None

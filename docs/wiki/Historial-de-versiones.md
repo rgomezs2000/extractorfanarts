@@ -1,5 +1,29 @@
 # Historial de versiones
 
+## v0.1.5-beta.91 — 29 de noviembre de 2026 · la beta definitiva (91.ª entrega)
+
+**Fediverso con token: la búsqueda por usuario y la timeline pública ya lo usan**
+- El token por instancia se enviaba solo en dos llamadas; la **timeline de un usuario**
+  (`/api/v1/accounts/<id>/statuses`) y la **timeline pública** iban sin él, y pain.moe las
+  rechazaba con `401 autenticación rechazada`.
+- Ahora el token viaja en **todas** las peticiones a la instancia: timeline pública,
+  timeline de usuario, lookup de cuenta y búsqueda de cuentas.
+- Comprobado con una cuenta real de pain.moe (token de lectura):
+
+```
+#art   -> 30 obras        «art» (texto) -> 14 obras
+@usuario: consulta correcta (0 obras porque esa cuenta no tiene publicaciones con imagen)
+descargas: 1208x2222 (3,1 MB) · 1128x1800 (2,3 MB) · 1414x2000 (3,2 MB)
+```
+
+- Nuevo asistente `scripts/mastodon_token.py`: valida el token (cuenta, hashtags y
+  búsqueda), lo guarda en `FEDIVERSE_TOKENS` conservando otros tokens y, si el token no
+  sirve, **no escribe nada**. Documentado en `Redes-sociales.md`, que también aclara que
+  Imaginteca **no usa el flujo de redirección OAuth** (ese campo del formulario de la
+  instancia no se emplea; lo que importa es el token de acceso).
+
+---
+
 ## v0.1.5-beta.90 — 22 de noviembre de 2026 · la beta definitiva (90.ª entrega)
 
 **Fediverso: se retira baraag.net (caído) y entra pain.moe**
