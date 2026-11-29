@@ -1,5 +1,31 @@
 # Historial de versiones
 
+## v0.1.5-beta.92 — 29 de noviembre de 2026 · la beta definitiva (92.ª entrega)
+
+**Fediverso: si una instancia exige sesión, el aviso dice exactamente qué hacer**
+- Cuando una instancia responde `401 This method requires an authenticated user`
+  (pain.moe, por ejemplo), el programa ahora explica en la ventana y en el registro:
+
+```
+pain.moe exige iniciar sesión para esto. Añade un token de lectura:
+python scripts\mastodon_token.py --instancia pain.moe
+(o FEDIVERSE_TOKENS = {"pain.moe": "TU_TOKEN"} en config_local.py)
+```
+
+- Si ya hay token y aun así lo rechazan, el mensaje lo dice («revísalo») en lugar de
+  sugerir configurarlo otra vez.
+- Recordatorio útil: un cambio en `config_local.py` (como añadir el token) **no entra en
+  la instancia que ya está abierta**; hay que cerrar la aplicación y volver a abrirla.
+- Comprobado con pain.moe y el token de lectura configurado:
+
+```
+timelines/tag/sanrio?only_media=true    200 · 7 publicaciones
+trends/statuses                         200 · 20
+búsqueda de la app con #sanrio          14 obras
+```
+
+---
+
 ## v0.1.5-beta.91 — 29 de noviembre de 2026 · la beta definitiva (91.ª entrega)
 
 **Fediverso con token: la búsqueda por usuario y la timeline pública ya lo usan**

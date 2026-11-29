@@ -325,6 +325,24 @@ class MastodonAdapter(SearchAdapter):
         token = self._token(base)
         return {"Authorization": f"Bearer {token}"} if token else None
 
+    def _avisar_si_falta_token(self, client: PoliteClient, base: str, exc) -> None:
+        """Explica cómo resolver un 401 de una instancia que exige sesión."""
+        host = self._host(base)
+        logger.info("%s rechazó la petición (%s): se usan los respaldos abiertos", host, exc)
+        if self._token(base):
+            logger.info("%s: el token configurado no fue aceptado; revísalo", host)
+            return
+        texto = (f"{host} exige iniciar sesión para esto. Añade un token de lectura: "
+                 f"python scripts\\mastodon_token.py --instancia {host}   "
+                 f'(o FEDIVERSE_TOKENS = {{"{host}": "TU_TOKEN"}} en config_local.py)')
+        logger.info("%s", texto)
+        aviso = getattr(client, "aviso", None)
+        if aviso is not None:
+            try:
+                aviso(texto)
+            except Exception:  # noqa: BLE001
+                pass
+
     def _por_hashtag(self, client: PoliteClient, base: str, tag: str) -> list[dict]:
         try:
             return client.get_json(
@@ -333,12 +351,10 @@ class MastodonAdapter(SearchAdapter):
                 headers=self._cabeceras(base),
             )
         except (BlockedError, ConfigError) as exc:
-            # Instancias como baraag.net exigen token para esta timeline:
-            # se usa el RSS público de la etiqueta (abierto, sin login).
-            logger.info(
-                "timeline por hashtag no disponible en %s (%s); se intenta el RSS público",
-                self._host(base), exc,
-            )
+            # Instancias como pain.moe exigen token para esta timeline (401 «This method
+            # requires an authenticated user»): se avisa de cómo resolverlo y se usan los
+            # respaldos abiertos (RSS y tendencias).
+            self._avisar_si_falta_token(client, base, exc)
         estados = self._hashtag_por_rss(client, base, tag)
         if estados:
             return estados
