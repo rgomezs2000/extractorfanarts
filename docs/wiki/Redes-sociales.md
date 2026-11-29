@@ -26,18 +26,29 @@ instancia de antemano: escribe `@usuario@servidor` (por ejemplo
 rellena el campo *Instancia*.
 
 > **Instancias que exigen sesión** (por ejemplo **pain.moe**, Mastodon 4.7): su API
-> devuelve 422 This method requires an authenticated user para hashtags y búsqueda, y su
+> devuelve `422 This method requires an authenticated user` para hashtags y búsqueda, y su
 > RSS público sale vacío. Sin token, el programa usa sus **tendencias** (que sí son
 > públicas y traen imágenes) y aplica tus filtros en local. Para buscar de verdad ahí,
-> pon un token de lectura en config_local.py:
+> pon un token de lectura en `config_local.py`:
 >
-> `python
+> ```python
 > FEDIVERSE_TOKENS = {"pain.moe": "TU_TOKEN"}
-> `
+> ```
 >
 > El token se obtiene en la propia instancia: *Preferencias → Desarrollo → Nueva
-> aplicación* (permiso 
-ead).
+> aplicación* (permiso `read`). **Imaginteca no usa redirección OAuth**: en el campo
+> «URI para redirección» puedes poner `https://localhost/imaginteca` (no se usa); lo que
+> importa es el **token de acceso** de tu cuenta.
+>
+> Hay un asistente que lo guarda y lo comprueba por ti (desde el código fuente):
+>
+> ```bat
+> python scripts\mastodon_token.py --instancia pain.moe
+> ```
+>
+> Valida el token contra la instancia, verifica que puede leer hashtags y búsqueda, y lo
+> escribe en `FEDIVERSE_TOKENS` del `config_local.py` que lee la aplicación, conservando
+> los tokens de otras instancias.
 
 - **Se puede buscar:** publicaciones de un usuario, y por `#hashtag` o palabras
   clave (si la instancia lo permite sin cuenta).
