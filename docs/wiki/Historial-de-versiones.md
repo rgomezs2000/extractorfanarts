@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## v0.1.5-beta.94 — 29 de noviembre de 2026 · la beta definitiva (94.ª entrega)
+
+**El ejecutable incluye socksio (SOCKS5 en el proxy)**
+- httpx importa socksio en tiempo de ejecución para los proxies SOCKS5, así que
+  PyInstaller no lo detectaba y la beta.93 publicada lo habría necesitado aparte.
+- Ahora se empaqueta con --collect-all socksio: con PROXY_URL = "socks5://…" la
+  versión compilada sale por tu VPN sin instalar nada más.
+
+---
+
 ## v0.1.5-beta.93 — 29 de noviembre de 2026 · la beta definitiva (93.ª entrega)
 
 **Proxy/VPN propio para redes con bloqueos por IP o país**

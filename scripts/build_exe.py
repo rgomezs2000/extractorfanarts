@@ -221,6 +221,9 @@ def _argumentos(onefile: bool, consola: bool, limpiar: bool) -> list[str]:
     # El transporte con huella de navegador trae su propia DLL/libcurl
     args += ["--collect-all", "curl_cffi"]
     args += ["--collect-all", "certifi"]
+    # SOCKS5 con httpx (PROXY_URL = "socks5://…"): httpx lo importa en tiempo de ejecución,
+    # así que PyInstaller no lo detecta solo.
+    args += ["--collect-all", "socksio"]
     for modulo in EXCLUIR:
         args += ["--exclude-module", modulo]
     for origen, destino in _rutas_datos_ia():
